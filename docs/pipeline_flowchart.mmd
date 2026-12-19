@@ -1,0 +1,13 @@
+flowchart TD
+    A["1. LOAD (Read-Only)<br/>Read data/features.tsv + data/metadata.tsv (read-only)<br/>or generate_simulated_data() (300 isolates x 400 k-mers)"] --> B["2. VALIDATE<br/>Copy DataFrames, strip IDs/labels,<br/>check schema, nulls, duplicates, binary {0,1} & ID overlap"]
+    B --> C{"Schema, binary {0,1}<br/>& ID overlap valid?"}
+    C -- No --> C_ERR["Raise ValueError & Exit"]
+    C -- Yes --> D["3. CLEAN + CLEANING LOG<br/>Drop nulls & duplicate IDs (keep first), align Sample IDs,<br/>export results/rf_cleaning_log.csv or sim_cleaning_log.csv"]
+    D --> E["4a. ANALYZE — Outer Leakage-Free Split<br/>StratifiedGroupKFold (5-fold, first split ≈ 80/20)<br/>grouped by phylogenetic cluster (cluster5 / group)"]
+    E --> F1["Training Set (~80%)<br/>144 benchmark / 236 simulated"]
+    E --> F2["Held-out Test Set (~20%)<br/>36 benchmark / 64 simulated"]
+    F1 --> G["4b. ANALYZE — Inner 5-Fold Group CV + Pipeline<br/>StratifiedGroupKFold (5-fold) on Training Set;<br/>make_pipeline(SelectKBest(chi2, k=100 or k=50), Model)<br/>Models: Majority Baseline, Logistic Regression,<br/>RF-Accuracy (Default), RF-Balanced (Weighted)"]
+    G --> H["4c. ANALYZE — Final Held-out Evaluation<br/>Fit on full Training Set & predict on Held-out Test Set;<br/>compute Accuracy, Balanced Acc, Macro Precision/Recall/F1"]
+    F2 --> H
+    H --> I["5. VISUALIZE & 6. INTERPRET<br/>Matplotlib: Accuracy Comparison, Confusion Matrix,<br/>Top 15 RF Gini Feature Importances<br/>(Simulation highlights Signal vs. Confounder vs. Noise)"]
+    I --> J["7. EXPORT (results/)<br/>rf_metrics.csv / sim_metrics.csv,<br/>rf_cleaning_log.csv / sim_cleaning_log.csv,<br/>rf_top15_features.csv / sim_top15_features.csv,<br/>and all PNG figures"]
