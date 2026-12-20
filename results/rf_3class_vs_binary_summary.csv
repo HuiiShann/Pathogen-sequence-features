@@ -1,0 +1,5 @@
+Model,CV_Accuracy_Mean_3Class,Test_Accuracy_3Class,Balanced_Accuracy_3Class,Macro_F1_3Class,HUS_Recall,HUS_F1,CV_Accuracy_Mean_Binary,Test_Accuracy_Binary,Balanced_Accuracy_Binary,Macro_F1_Binary,High_Risk_H_Recall,High_Risk_H_F1,Test_Accuracy_Gain,Balanced_Accuracy_Gain,Macro_F1_Gain
+Majority Baseline,0.583,0.577,0.333,0.244,0.0,0.0,0.625,0.62,0.5,0.383,1.0,0.765,0.043,0.167,0.139
+RF-Accuracy (Default),0.656,0.695,0.457,0.455,0.0,0.0,0.688,0.695,0.623,0.617,0.924,0.79,0.0,0.166,0.162
+RF-Balanced (Weighted),0.606,0.648,0.5,0.494,0.222,0.174,0.7,0.765,0.744,0.747,0.833,0.815,0.117,0.244,0.253
+Logistic Regression,0.647,0.714,0.47,0.469,0.0,0.0,0.692,0.695,0.623,0.617,0.924,0.79,-0.019,0.153,0.148

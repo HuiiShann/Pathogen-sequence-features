@@ -1,13 +1,14 @@
 flowchart TD
-    A["1. LOAD (Read-Only)<br/>Read data/features.tsv + data/metadata.tsv (read-only)<br/>or generate_simulated_data() (300 isolates x 400 k-mers)"] --> B["2. VALIDATE<br/>Copy DataFrames, strip IDs/labels,<br/>check schema, nulls, duplicates, binary {0,1} & ID overlap"]
-    B --> C{"Schema, binary {0,1}<br/>& ID overlap valid?"}
+    A["1. LOAD (Read-Only)<br/>src/train_rf.py: read data/2023_jp_complete_muvr_rf_max.tsv (index_col=0, 1,030 x 1,665 k-mers)<br/>+ data/2023_train_set_jp.tsv (817) + data/2023_test_set_jp.tsv (213) [data/ read-only]<br/>src/simulate_rf.py: generate_simulated_data() (300 isolates x 400 k-mers, 60 clusters)"] --> B["2. VALIDATE<br/>Work on .copy() DataFrames; strip whitespace on IDs/clusters/labels;<br/>check required columns, missing values, duplicates, binary {0,1} features,<br/>100% ID alignment, and 0 train/test SRA and t5 cluster overlap"]
+    B --> C{"Schema, binary {0,1},<br/>alignment & 0 overlap valid?"}
     C -- No --> C_ERR["Raise ValueError & Exit"]
-    C -- Yes --> D["3. CLEAN + CLEANING LOG<br/>Drop nulls & duplicate IDs (keep first), align Sample IDs,<br/>export results/rf_cleaning_log.csv or sim_cleaning_log.csv"]
-    D --> E["4a. ANALYZE — Outer Leakage-Free Split<br/>StratifiedGroupKFold (5-fold, first split ≈ 80/20)<br/>grouped by phylogenetic cluster (cluster5 / group)"]
-    E --> F1["Training Set (~80%)<br/>144 benchmark / 236 simulated"]
-    E --> F2["Held-out Test Set (~20%)<br/>36 benchmark / 64 simulated"]
-    F1 --> G["4b. ANALYZE — Inner 5-Fold Group CV + Pipeline<br/>StratifiedGroupKFold (5-fold) on Training Set;<br/>make_pipeline(SelectKBest(chi2, k=100 or k=50), Model)<br/>Models: Majority Baseline, Logistic Regression,<br/>RF-Accuracy (Default), RF-Balanced (Weighted)"]
-    G --> H["4c. ANALYZE — Final Held-out Evaluation<br/>Fit on full Training Set & predict on Held-out Test Set;<br/>compute Accuracy, Balanced Acc, Macro Precision/Recall/F1"]
+    C -- Yes --> D["3. CLEAN + CLEANING LOG<br/>Drop nulls & duplicate IDs (keep='first'), align splits,<br/>export results/rf_cleaning_log.csv or results/sim_cleaning_log.csv"]
+    D --> E["4a. ANALYZE — Leakage-Free Train/Test Split<br/>train_rf.py: Official t5-isolated split (817 train / 213 test; 508 vs 119 t5 clusters, 0 overlap)<br/>simulate_rf.py: Outer StratifiedGroupKFold (5-fold, first split = 236 train / 64 test)"]
+    E --> F1["Training Set<br/>817 E. coli (508 t5 clusters)<br/>or 236 simulated"]
+    E --> F2["Held-out Test Set<br/>213 E. coli (119 t5 clusters)<br/>or 64 simulated"]
+    F1 --> G["4b. ANALYZE — Inner 5-Fold Group CV + Pipeline<br/>StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) grouped by t5 / group<br/>make_pipeline(SelectKBest(chi2, k=100 or k=50), Model)<br/>Models: DummyClassifier, RF-Accuracy, RF-Balanced, LogisticRegression<br/>train_rf.py runs 2 stages: Stage 1 (3-Class SYMP) & Stage 2 (Binary SYMP H/L)"]
+    G --> H["4c. ANALYZE — Held-out Test Evaluation<br/>Fit on full Training Set & predict on Held-out Test Set;<br/>compute CV Acc +/- SD, Test Acc, Balanced Acc, Macro P/R/F1,<br/>Stage 1 HUS Recall/F1 & Stage 2 High-Risk H Recall/F1"]
     F2 --> H
-    H --> I["5. VISUALIZE & 6. INTERPRET<br/>Matplotlib: Accuracy Comparison, Confusion Matrix,<br/>Top 15 RF Gini Feature Importances<br/>(Simulation highlights Signal vs. Confounder vs. Noise)"]
-    I --> J["7. EXPORT (results/)<br/>rf_metrics.csv / sim_metrics.csv,<br/>rf_cleaning_log.csv / sim_cleaning_log.csv,<br/>rf_top15_features.csv / sim_top15_features.csv,<br/>and all PNG figures"]
+    H --> I["5. VISUALIZE<br/>Matplotlib (Agg, plt.close(fig)):<br/>Accuracy Comparison, Confusion Matrix, Top 15 Feature Importance bar plots<br/>(rf_3class_*, rf_binary_*, sim_*)"]
+    I --> J["6. INTERPRET<br/>Rank Top 15 RF Gini k-mers (full DNA sequences in CSV, compact labels on plots;<br/>Signal vs. Confounder vs. Noise in simulation) & compare 3-Class vs. Binary"]
+    J --> K["7. EXPORT (results/)<br/>rf_cleaning_log.csv, rf_3class_* & rf_binary_* (metrics, top15 CSVs, PNGs),<br/>rf_3class_vs_binary_summary.csv, sim_cleaning_log.csv & sim_* outputs"]

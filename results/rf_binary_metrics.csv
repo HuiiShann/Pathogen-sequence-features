@@ -1,0 +1,5 @@
+Model,CV_Accuracy_Mean,CV_Accuracy_SD,Test_Accuracy,Balanced_Accuracy,Macro_Precision,Macro_Recall,Macro_F1,High_Risk_H_Recall,High_Risk_H_F1
+Majority Baseline,0.625,0.002,0.62,0.5,0.31,0.5,0.383,1.0,0.765
+RF-Accuracy (Default),0.688,0.02,0.695,0.623,0.706,0.623,0.617,0.924,0.79
+RF-Balanced (Weighted),0.7,0.019,0.765,0.744,0.752,0.744,0.747,0.833,0.815
+Logistic Regression,0.692,0.019,0.695,0.623,0.706,0.623,0.617,0.924,0.79
