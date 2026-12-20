@@ -117,6 +117,32 @@ Executed on the real *E. coli* O157:H7 dataset (`jpaganini/rf_0157`: `1,030` iso
 | **RF-Balanced (Weighted)** | **0.648** | **0.765** | **+0.117** | **0.500** | **0.744** | **+0.244** | **0.494** | **0.747** | **+0.253** |
 | Logistic Regression | 0.714 | 0.695 | -0.019 | 0.470 | 0.623 | +0.153 | 0.469 | 0.617 | +0.148 |
 
+#### Evaluation Metric Definitions & Formulas
+
+1. **Test Accuracy (`Test Acc`):**
+
+$$
+\text{Test Accuracy} = \frac{\text{Number of Correctly Predicted Test Samples}}{\text{Total Test Samples}} = \frac{\sum_{c=1}^{K} TP_c}{N_{\text{test}}}
+$$
+
+   - Sample-weighted overall correctness across the held-out test set, which can be dominated by majority classes.
+
+2. **Balanced Accuracy (`Bal. Acc`, equivalent to `Macro Recall`):**
+
+$$
+\text{Recall}_c = \frac{TP_c}{TP_c + FN_c}, \qquad \text{Balanced Accuracy} = \frac{1}{K} \sum_{c=1}^{K} \text{Recall}_c
+$$
+
+   - Unweighted arithmetic mean of per-class recall across all $K$ classes, giving every class equal weight $1/K$ regardless of sample count.
+
+3. **Macro F1:**
+
+$$
+\text{Precision}_c = \frac{TP_c}{TP_c + FP_c}, \qquad F1_c = \frac{2 \times \text{Precision}_c \times \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}, \qquad \text{Macro F1} = \frac{1}{K} \sum_{c=1}^{K} F1_c
+$$
+
+   - Unweighted arithmetic mean of per-class F1 scores, ensuring rare-class failures (such as `0/9` `HUS` recall in Stage 1) are not masked by majority-class accuracy.
+
 ---
 
 ### Experiment B: AI Simulation Experiment (`src/simulate_rf.py`)
