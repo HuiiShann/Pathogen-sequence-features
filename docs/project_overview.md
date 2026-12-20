@@ -151,8 +151,8 @@ Simulated `300` *E. coli* O157:H7 isolates (`400` binary k-mer features, `60` ph
 - [x] Real *E. coli* O157:H7 dataset (`jpaganini/rf_0157`, `1,030 × 1,665` k-mers) integrated read-only into `data/`.
 - [x] Two-stage leakage-free evaluation (Stage 1: 3-class `SYMP` → Stage 2: binary `SYMP H/L`) implemented with cleaning log and side-by-side comparison summary (`src/train_rf.py`).
 - [x] AI simulation experiment maintained intact with 15/15 planted signal vs. confounder feature importance analysis (`src/simulate_rf.py`).
-- [x] Automated `pytest` unit test suite, `ruff` linting/formatting, pinned `requirements.txt`, and `AI_USE_LOG.md` updated.
-- [ ] Consultation and verification meeting with assigned stakeholders (Dr Haslina / Dr Chan) and collect final member signatures in `AI_USE_LOG.md`.
+- [x] Automated `pytest` unit test suite, `ruff` linting/formatting, pinned `requirements.txt`, and `AI_USE_LOG.md` draft completed.
+- [ ] Consultation and verification meeting with assigned stakeholders (Dr Haslina / Dr Chan) and complete member names, matric numbers, and signatures in `AI_USE_LOG.md`.
 
 ---
 
