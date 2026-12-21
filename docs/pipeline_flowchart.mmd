@@ -1,14 +1,46 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'lineColor': '#7f7f7f', 'fontFamily': 'Arial, sans-serif' }}}%%
 flowchart TD
-    A["1. LOAD (Read-Only)<br/>src/train_rf.py: read data/2023_jp_complete_muvr_rf_max.tsv (index_col=0, 1,030 x 1,665 k-mers)<br/>+ data/2023_train_set_jp.tsv (817) + data/2023_test_set_jp.tsv (213) [data/ read-only]<br/>src/simulate_rf.py: generate_simulated_data() (300 isolates x 400 k-mers, 60 clusters)"] --> B["2. VALIDATE<br/>Work on .copy() DataFrames; strip whitespace on IDs/clusters/labels;<br/>check required columns, missing values, duplicates, binary {0,1} features,<br/>100% ID alignment, and 0 train/test SRA and t5 cluster overlap"]
-    B --> C{"Schema, binary {0,1},<br/>alignment & 0 overlap valid?"}
-    C -- No --> C_ERR["Raise ValueError & Exit"]
-    C -- Yes --> D["3. CLEAN + CLEANING LOG<br/>Drop nulls & duplicate IDs (keep='first'), align splits,<br/>export results/rf_cleaning_log.csv or results/sim_cleaning_log.csv"]
-    D --> E["4a. ANALYZE — Leakage-Free Train/Test Split<br/>train_rf.py: Official t5-isolated split (817 train / 213 test; 508 vs 119 t5 clusters, 0 overlap)<br/>simulate_rf.py: Outer StratifiedGroupKFold (5-fold, first split = 236 train / 64 test)"]
-    E --> F1["Training Set<br/>817 E. coli (508 t5 clusters)<br/>or 236 simulated"]
-    E --> F2["Held-out Test Set<br/>213 E. coli (119 t5 clusters)<br/>or 64 simulated"]
-    F1 --> G["4b. ANALYZE — Inner 5-Fold Group CV + Pipeline<br/>StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) grouped by t5 / group<br/>make_pipeline(SelectKBest(chi2, k=100 or k=50), Model)<br/>Models: DummyClassifier, RF-Accuracy, RF-Balanced, LogisticRegression<br/>train_rf.py runs 2 stages: Stage 1 (3-Class SYMP) & Stage 2 (Binary SYMP H/L)"]
-    G --> H["4c. ANALYZE — Held-out Test Evaluation<br/>Fit on full Training Set & predict on Held-out Test Set;<br/>compute CV Acc +/- SD, Test Acc, Balanced Acc, Macro P/R/F1,<br/>Stage 1 HUS Recall/F1 & Stage 2 High-Risk H Recall/F1"]
-    F2 --> H
-    H --> I["5. VISUALIZE<br/>Matplotlib (Agg, plt.close(fig)):<br/>Accuracy Comparison, Confusion Matrix, Top 15 Feature Importance bar plots<br/>(rf_3class_*, rf_binary_*, sim_*)"]
-    I --> J["6. INTERPRET<br/>Rank Top 15 RF Gini k-mers (full DNA sequences in CSV, compact labels on plots;<br/>Signal vs. Confounder vs. Noise in simulation) & compare 3-Class vs. Binary"]
-    J --> K["7. EXPORT (results/)<br/>rf_cleaning_log.csv, rf_3class_* & rf_binary_* (metrics, top15 CSVs, PNGs),<br/>rf_3class_vs_binary_summary.csv, sim_cleaning_log.csv & sim_* outputs"]
+    START([Start])
+    LOAD[/"<b>Load input data</b><br/>Real TSVs (1,030 × 1,665) or sim (300 × 400)"/]
+    VAL["<b>Validate & clean</b><br/>Strip text, check {0, 1}, 0 SRA/t5 overlap"]
+    VAL_Q{"<b>Validation passed?</b>"}
+    VAL_ERR([Raise ValueError])
+    SPLIT["<b>Split by cluster</b><br/>Official t5 (817/213) or 5-fold (236/64)"]
+    STAGE["<b>Select evaluation stage</b><br/>Stage 1: 3-class SYMP | Stage 2: Binary H/L"]
+    MODEL["<b>Take next model</b><br/>Dummy, RF-Acc, RF-Bal, LogReg"]
+    CV["<b>Select k-mers & 5-fold CV</b><br/>SelectKBest(chi2) in StratifiedGroupKFold"]
+    SCORE["<b>Train & score on test</b><br/>Acc, Bal. Acc, Macro F1, HUS/H recall"]
+    MORE_M{"<b>More models?</b>"}
+    VIZ["<b>Visualize & interpret</b><br/>Accuracy, confusion matrix, Top 15 k-mers"]
+    MORE_S{"<b>More stages?</b>"}
+    COMP["<b>Compare stages</b><br/>3-class vs. binary gain summary"]
+    EXPORT[/"<b>Export results</b><br/>CSVs, cleaning logs & PNG plots in results/"/]
+    END([End])
+
+    START --> LOAD
+    LOAD --> VAL
+    VAL --> VAL_Q
+    VAL_Q -- No --> VAL_ERR
+    VAL_Q -- Yes --> SPLIT
+    SPLIT --> STAGE
+    STAGE --> MODEL
+    MODEL --> CV
+    CV --> SCORE
+    SCORE --> MORE_M
+    MORE_M -- "Yes (inner loop: 4 models)" --> MODEL
+    MORE_M -- No --> VIZ
+    VIZ --> MORE_S
+    MORE_S -- "Yes (outer loop: 2 stages)" --> STAGE
+    MORE_S -- No --> COMP
+    COMP --> EXPORT
+    EXPORT --> END
+
+    classDef startEnd fill:#efefef,stroke:#bdbdbd,color:#333333,stroke-width:1px
+    classDef io fill:#dff2ea,stroke:#78b89e,color:#166549,stroke-width:1px
+    classDef process fill:#ecebff,stroke:#aca7e8,color:#3a3194,stroke-width:1px
+    classDef decision fill:#ecebff,stroke:#d6d3f5,color:#3a3194,stroke-width:1px
+
+    class START,END,VAL_ERR startEnd
+    class LOAD,EXPORT io
+    class VAL,SPLIT,STAGE,MODEL,CV,SCORE,VIZ,COMP process
+    class VAL_Q,MORE_M,MORE_S decision
